@@ -25,14 +25,7 @@ Parameterisation
 
 KNOWN ISSUES
 ────────────
-1.  ``n_iter`` kwarg silently ignored.
-    All callers in experiments.py / t2.py pass  ``model.fit(..., n_iter=N)``.
-    However, ``fit`` only declares ``n_outer`` and ``n_inner``; the extra kwarg
-    falls into ``**kwargs`` and is never used.  The outer loop always runs
-    ``n_outer`` (default 10) steps with ``n_inner`` (default 50) L-BFGS-B
-    iterations each — regardless of any ``n_iter`` argument.
-
-2.  ``active_components`` property signature.
+1.  ``active_components`` property signature.
     The original code defined it as ``def active_components(self, threshold=1e-3)``.
     Python properties cannot accept arguments; calling ``model.active_components``
     with a custom threshold raises ``TypeError``.  The threshold is hard-coded
@@ -180,6 +173,7 @@ class GMMIsotropic:
         n_inner: int = 50,
         warm_start: bool = False,
         verbose: bool = False,
+        n_iter: int | None = None,
         **kwargs,
     ) -> 'GMMIsotropic':
         """
@@ -192,19 +186,17 @@ class GMMIsotropic:
         n_inner    : L-BFGS-B inner iterations per outer step
         warm_start : if True, skip _init_params (continue from current state)
         verbose    : pass to scipy.optimize.minimize for L-BFGS-B diagnostics
+        n_iter     : legacy alias for ``n_outer`` (kept for backward compatibility)
         **kwargs   : ``seed`` is extracted here for reproducibility.
-
-        .. note::
-            KNOWN ISSUE — callers in experiments.py / t2.py pass
-            ``n_iter=N`` expecting to control iterations.  This kwarg is
-            silently absorbed into **kwargs and ignored; the loop always runs
-            ``n_outer`` steps (default 10).  See module docstring §KNOWN ISSUES.
 
         Returns
         -------
         self
         """
         seed = kwargs.get('seed', None)
+
+        if n_iter is not None:
+            n_outer = int(n_iter)
 
         if not warm_start or self.mu is None:
             self._init_params(X, seed=seed)

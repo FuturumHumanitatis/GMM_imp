@@ -419,7 +419,7 @@ def run_comparison_experiment(
             'JS':       js_sk,
             'PD':       pd_sk,
             'CRR':      crr_sk,
-            'K_active': K_fit,
+            'K_active': int(np.sum(sk_model.weights_ > tc['active_threshold'])),
         }
 
         for name in _metrics:

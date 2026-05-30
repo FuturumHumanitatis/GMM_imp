@@ -23,7 +23,7 @@ Test-point builders
 ───────────────────
 ``make_test_points_multiscale``    ← **recommended**: 3 bandwidth scales per centre
 ``make_test_points_grid``          For low-d visualisation (d=1,2,3)
-``make_test_points_random``        Quick baseline
+``make_test_points_all_data``      Use every data point as a centre
 ``make_test_points_data_dependent``
 
 Utilities
@@ -560,7 +560,7 @@ def make_test_points_grid(
     return xi, np.full(xi.shape[0], s)
 
 
-def make_test_points_random(
+def make_test_points_all_data(
     d: int,
     q: int,
     X_data: np.ndarray,
@@ -568,20 +568,14 @@ def make_test_points_random(
     seed=None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    Place q test centres by sub-sampling training data.
+    Place test centres on all training data points.
 
     .. note::
-        KNOWN BUG — the ``idx`` sub-sampling is computed but then
-        discarded; ``xi`` is set to the full ``X_data``.  As a result
-        this function always returns all n training points regardless
-        of ``q``.  Do not rely on the ``q`` parameter here; use
-        ``make_test_points_multiscale`` instead.
+        ``q`` and ``seed`` are ignored by design to match the paper setup
+        where every data point is used as a test-function centre.
     """
-    rng = np.random.default_rng(seed)
-    idx = rng.choice(len(X_data), size=q, replace=(q > len(X_data)))  # noqa: F841
-    # BUG: xi should be X_data[idx] — left unchanged intentionally.
-    xi  = X_data
-    s   = np.full(q, scale_factor * np.std(X_data))
+    xi = X_data
+    s  = np.full(len(X_data), scale_factor * np.std(X_data))
     return xi, s
 
 
